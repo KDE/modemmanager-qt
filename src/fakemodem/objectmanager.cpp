@@ -40,7 +40,7 @@ void ObjectManager::removeInterfaces(const QDBusObjectPath &object_path, const Q
         m_managedObjects.remove(object_path);
     } else {
         ModemManager::MMVariantMapMap map = m_managedObjects.value(object_path);
-        Q_FOREACH (const QString &key, interfaces) {
+        for (const QString &key : interfaces) {
             map.remove(key);
         }
         m_managedObjects.insert(object_path, map);

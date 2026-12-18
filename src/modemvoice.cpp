@@ -55,8 +55,8 @@ ModemManager::ModemVoice::ModemVoice(const QString &path, QObject *parent)
                                          SLOT(onPropertiesChanged(QString, QVariantMap, QStringList)));
 #endif
 
-    QList<QDBusObjectPath> calls = d->modemVoiceIface.calls();
-    Q_FOREACH (const QDBusObjectPath &op, calls) {
+    const QList<QDBusObjectPath> calls = d->modemVoiceIface.calls();
+    for (const QDBusObjectPath &op : calls) {
         const QString path = op.path();
         d->callList.insert(path, ModemManager::Call::Ptr());
         Q_EMIT callAdded(path);

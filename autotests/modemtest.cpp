@@ -142,14 +142,14 @@ void ModemTest::testModemAdded(const QString &dev)
     QCOMPARE(modem->model(), QLatin1String("K2540"));
     // TODO ownNumbers
     QCOMPARE(modem->plugin(), QLatin1String("Huawei"));
-    ModemManager::PortList ports = {{QLatin1String("ttyUSB0"), MM_MODEM_PORT_TYPE_AT},
-                                    {QLatin1String("ttyUSB1"), MM_MODEM_PORT_TYPE_QCDM},
-                                    {QLatin1String("ttyUSB2"), MM_MODEM_PORT_TYPE_AT}};
-    ModemManager::PortList modemPorts = modem->ports();
+    const ModemManager::PortList ports = {{QLatin1String("ttyUSB0"), MM_MODEM_PORT_TYPE_AT},
+                                          {QLatin1String("ttyUSB1"), MM_MODEM_PORT_TYPE_QCDM},
+                                          {QLatin1String("ttyUSB2"), MM_MODEM_PORT_TYPE_AT}};
+    const ModemManager::PortList modemPorts = modem->ports();
     QCOMPARE(ports.count(), modemPorts.count());
-    Q_FOREACH (const ModemManager::Port port, ports) {
+    for (const ModemManager::Port &port : ports) {
         bool found = false;
-        Q_FOREACH (const ModemManager::Port modemPort, modemPorts) {
+        for (const ModemManager::Port &modemPort : modemPorts) {
             if (port.name == modemPort.name) {
                 found = true;
                 QCOMPARE(port.type, modemPort.type);
@@ -178,10 +178,10 @@ void ModemTest::testModemAdded(const QString &dev)
     ModemManager::CurrentModesType supportedMode2 = {MM_MODEM_MODE_4G & MM_MODEM_MODE_3G & MM_MODEM_MODE_2G, MM_MODEM_MODE_2G};
     ModemManager::CurrentModesType supportedMode3 = {MM_MODEM_MODE_4G & MM_MODEM_MODE_3G & MM_MODEM_MODE_2G, MM_MODEM_MODE_3G};
     supportedModes << supportedMode1 << supportedMode2 << supportedMode3;
-    ModemManager::SupportedModesType modemSupportedModes = modem->supportedModes();
-    Q_FOREACH (ModemManager::CurrentModesType currentType, supportedModes) {
+    const ModemManager::SupportedModesType modemSupportedModes = modem->supportedModes();
+    for (const ModemManager::CurrentModesType &currentType : std::as_const(supportedModes)) {
         bool found = false;
-        Q_FOREACH (ModemManager::CurrentModesType modemCurrentType, modemSupportedModes) {
+        for (const ModemManager::CurrentModesType &modemCurrentType : modemSupportedModes) {
             if (currentType.allowed == modemCurrentType.allowed && currentType.preferred == modemCurrentType.preferred) {
                 found = true;
             }

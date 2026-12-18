@@ -158,7 +158,8 @@ ModemManager::ModemPrivate::ModemPrivate(const QString &path, Modem *q)
 {
     if (modemIface.isValid()) {
         simPath = modemIface.sim().path();
-        Q_FOREACH (uint cap, modemIface.supportedCapabilities()) {
+        const auto modemSupportedCapabilities = modemIface.supportedCapabilities();
+        for (uint cap : modemSupportedCapabilities) {
             supportedCapabilities.append((MMModemCapability)cap);
         }
         currentCapabilities = (QFlags<MMModemCapability>)modemIface.currentCapabilities();
@@ -191,10 +192,12 @@ ModemManager::ModemPrivate::ModemPrivate(const QString &path, Modem *q)
         powerState = (MMModemPowerState)modemIface.powerState();
         supportedModes = modemIface.supportedModes();
         currentModes = modemIface.currentModes();
-        Q_FOREACH (uint band, modemIface.supportedBands()) {
+        const auto modemSupportedBands = modemIface.supportedBands();
+        for (uint band : modemSupportedBands) {
             supportedBands.append((MMModemBand)band);
         }
-        Q_FOREACH (uint band, modemIface.currentBands()) {
+        const auto modemCurrentBands = modemIface.currentBands();
+        for (uint band : modemCurrentBands) {
             currentBands.append((MMModemBand)band);
         }
         supportedIpFamilies = (ModemManager::Modem::IpBearerFamilies)modemIface.supportedIpFamilies();
@@ -208,8 +211,8 @@ void ModemManager::ModemPrivate::initializeBearers()
     Q_Q(Modem);
 
 #if MM_CHECK_VERSION(1, 2, 0)
-    QList<QDBusObjectPath> bearersList = modemIface.bearers();
-    Q_FOREACH (const QDBusObjectPath &bearer, bearersList) {
+    const QList<QDBusObjectPath> bearersList = modemIface.bearers();
+    for (const QDBusObjectPath &bearer : bearersList) {
         if (!bearers.contains(bearer.path())) {
             bearers.insert(bearer.path(), Bearer::Ptr());
             Q_EMIT q->bearerAdded(bearer.path());
@@ -219,7 +222,8 @@ void ModemManager::ModemPrivate::initializeBearers()
     QDBusPendingReply<QList<QDBusObjectPath>> reply = modemIface.ListBearers();
     reply.waitForFinished();
     if (reply.isValid()) {
-        Q_FOREACH (const QDBusObjectPath &bearer, reply.value()) {
+        const auto replyBearers = reply.value();
+        for (const QDBusObjectPath &bearer : replyBearers) {
             if (!bearers.contains(bearer.path())) {
                 bearers.insert(bearer.path(), Bearer::Ptr());
                 Q_EMIT q->bearerAdded(bearer.path());
@@ -382,7 +386,7 @@ QDBusPendingReply<void> ModemManager::Modem::setCurrentBands(const QList<MMModem
 {
     Q_D(Modem);
     QList<uint> tmp;
-    Q_FOREACH (const MMModemBand band, bands) {
+    for (const MMModemBand band : bands) {
         tmp.append(band);
     }
     return d->modemIface.SetCurrentBands(tmp);
@@ -675,7 +679,7 @@ void ModemManager::ModemPrivate::onPropertiesChanged(const QString &ifaceName, c
 #if MM_CHECK_VERSION(1, 2, 0)
         it = changedProps.constFind(QLatin1String(MM_MODEM_PROPERTY_BEARERS));
         if (it != changedProps.constEnd()) {
-            QList<QDBusObjectPath> bearerPaths = qdbus_cast<QList<QDBusObjectPath>>(*it);
+            const QList<QDBusObjectPath> bearerPaths = qdbus_cast<QList<QDBusObjectPath>>(*it);
             if (bearerPaths.isEmpty()) {
                 QMap<QString, Bearer::Ptr>::const_iterator it = bearers.constBegin();
                 while (it != bearers.constEnd()) {
@@ -685,7 +689,7 @@ void ModemManager::ModemPrivate::onPropertiesChanged(const QString &ifaceName, c
                 bearers.clear();
             } else {
                 QStringList knownBearers = bearers.keys();
-                Q_FOREACH (const QDBusObjectPath &bearer, bearerPaths) {
+                for (const QDBusObjectPath &bearer : bearerPaths) {
                     if (!bearers.contains(bearer.path())) {
                         bearers.insert(bearer.path(), ModemManager::Bearer::Ptr());
                         Q_EMIT q->bearerAdded(bearer.path());
@@ -693,7 +697,7 @@ void ModemManager::ModemPrivate::onPropertiesChanged(const QString &ifaceName, c
                         knownBearers.removeOne(bearer.path());
                     }
                 }
-                Q_FOREACH (const QString &path, knownBearers) {
+                for (const QString &path : std::as_const(knownBearers)) {
                     bearers.remove(path);
                     Q_EMIT q->bearerRemoved(path);
                 }
@@ -704,7 +708,8 @@ void ModemManager::ModemPrivate::onPropertiesChanged(const QString &ifaceName, c
         it = changedProps.constFind(QLatin1String(MM_MODEM_PROPERTY_SUPPORTEDCAPABILITIES));
         if (it != changedProps.constEnd()) {
             supportedCapabilities.clear();
-            Q_FOREACH (const uint cap, qdbus_cast<QList<uint>>(*it)) {
+            const auto capabilities = qdbus_cast<QList<uint>>(*it);
+            for (const uint cap : capabilities) {
                 supportedCapabilities << ((MMModemCapability)cap);
             }
             Q_EMIT q->supportedCapabilitiesChanged(supportedCapabilities);
@@ -861,7 +866,8 @@ void ModemManager::ModemPrivate::onPropertiesChanged(const QString &ifaceName, c
         it = changedProps.constFind(QLatin1String(MM_MODEM_PROPERTY_SUPPORTEDBANDS));
         if (it != changedProps.constEnd()) {
             supportedBands.clear();
-            Q_FOREACH (const uint cap, qdbus_cast<QList<uint>>(*it)) {
+            const auto bands = qdbus_cast<QList<uint>>(*it);
+            for (const uint cap : bands) {
                 supportedBands << ((MMModemBand)cap);
             }
             Q_EMIT q->supportedBandsChanged(supportedBands);
@@ -869,7 +875,8 @@ void ModemManager::ModemPrivate::onPropertiesChanged(const QString &ifaceName, c
         it = changedProps.constFind(QLatin1String(MM_MODEM_PROPERTY_CURRENTBANDS));
         if (it != changedProps.constEnd()) {
             currentBands.clear();
-            Q_FOREACH (const uint cap, qdbus_cast<QList<uint>>(*it)) {
+            const auto bands = qdbus_cast<QList<uint>>(*it);
+            for (const uint cap : bands) {
                 currentBands << ((MMModemBand)cap);
             }
             Q_EMIT q->currentBandsChanged(currentBands);

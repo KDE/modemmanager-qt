@@ -93,7 +93,8 @@ void ModemManager::ModemManagerPrivate::init()
     QDBusPendingReply<DBUSManagerStruct> reply = manager.GetManagedObjects();
     reply.waitForFinished();
     if (!reply.isError()) { // enum devices
-        Q_FOREACH (const QDBusObjectPath &path, reply.value().keys()) {
+        const auto paths = reply.value().keys();
+        for (const QDBusObjectPath &path : paths) {
             const QString uni = path.path();
             qCDebug(MMQT) << "Adding device" << uni;
 

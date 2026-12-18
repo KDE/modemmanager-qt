@@ -29,7 +29,8 @@ ModemManager::ModemMessagingPrivate::ModemMessagingPrivate(const QString &path, 
 {
     if (modemMessagingIface.isValid()) {
         QList<MMSmsStorage> storages;
-        Q_FOREACH (uint storage, modemMessagingIface.supportedStorages()) {
+        const auto modemSupportedStorages = modemMessagingIface.supportedStorages();
+        for (uint storage : modemSupportedStorages) {
             storages.append((MMSmsStorage)storage);
         }
         supportedStorages = storages;
@@ -59,8 +60,8 @@ ModemManager::ModemMessaging::ModemMessaging(const QString &path, QObject *paren
                                          this,
                                          SLOT(onPropertiesChanged(QString, QVariantMap, QStringList)));
 #endif
-    QList<QDBusObjectPath> messages = d->modemMessagingIface.messages();
-    Q_FOREACH (const QDBusObjectPath &op, messages) {
+    const QList<QDBusObjectPath> messages = d->modemMessagingIface.messages();
+    for (const QDBusObjectPath &op : messages) {
         const QString objectPathAsString = op.path();
         d->messageList.insert(objectPathAsString, ModemManager::Sms::Ptr());
         Q_EMIT messageAdded(objectPathAsString, false);
@@ -112,7 +113,8 @@ void ModemManager::ModemMessagingPrivate::onPropertiesChanged(const QString &int
         QVariantMap::const_iterator it = changedProperties.constFind(QLatin1String(MM_MODEM_MESSAGING_PROPERTY_SUPPORTEDSTORAGES));
         if (it != changedProperties.constEnd()) {
             QList<MMSmsStorage> storages;
-            Q_FOREACH (uint storage, it->value<UIntList>()) {
+            const auto storageList = it->value<UIntList>();
+            for (uint storage : storageList) {
                 storages.append((MMSmsStorage)storage);
             }
             supportedStorages = storages;

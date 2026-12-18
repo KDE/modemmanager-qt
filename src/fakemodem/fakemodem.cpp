@@ -69,7 +69,7 @@ void FakeModem::addBearer(Bearer *bearer)
     bearer->setEnableNotifications(true);
     m_bearers.insert(QDBusObjectPath(newBearerPath), bearer);
     QDBusConnection::sessionBus().registerObject(newBearerPath, bearer, QDBusConnection::ExportScriptableContents);
-    Q_FOREACH (Modem *modem, m_modems.values()) {
+    for (Modem *modem : std::as_const(m_modems)) {
         modem->addBearer(QDBusObjectPath(newBearerPath));
         QVariantMap map;
         map.insert(QLatin1String("Bearers"), QVariant::fromValue<QList<QDBusObjectPath>>(modem->bearers()));
@@ -84,7 +84,7 @@ void FakeModem::removeBearer(Bearer *bearer)
 {
     m_bearers.remove(QDBusObjectPath(bearer->bearerPath()));
     QDBusConnection::sessionBus().unregisterObject(bearer->bearerPath());
-    Q_FOREACH (Modem *modem, m_modems.values()) {
+    for (Modem *modem : std::as_const(m_modems)) {
         modem->removeBearer(QDBusObjectPath(bearer->bearerPath()));
         QVariantMap map;
         map.insert(QLatin1String("Bearers"), QVariant::fromValue<QList<QDBusObjectPath>>(modem->bearers()));

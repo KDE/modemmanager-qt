@@ -60,8 +60,8 @@ ModemManager::ModemCellBroadcast::ModemCellBroadcast(const QString &path, QObjec
                                          SLOT(onPropertiesChanged(QString, QVariantMap, QStringList)));
 #endif
 
-    QList<QDBusObjectPath> cellBroadcasts = d->modemCellBroadcastIface.cellBroadcasts();
-    Q_FOREACH (const QDBusObjectPath &op, cellBroadcasts) {
+    const QList<QDBusObjectPath> cellBroadcasts = d->modemCellBroadcastIface.cellBroadcasts();
+    for (const QDBusObjectPath &op : cellBroadcasts) {
         const QString objectPathAsString = op.path();
         d->cellBroadcastList.insert(objectPathAsString, ModemManager::Cbm::Ptr());
         Q_EMIT cellBroadcastAdded(objectPathAsString);

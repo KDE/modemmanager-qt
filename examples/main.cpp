@@ -21,7 +21,8 @@ int main(int argc, char *argv[])
     Q_UNUSED(argc);
     Q_UNUSED(argv);
     qDebug() << "List of Modem Devices:";
-    Q_FOREACH (ModemManager::ModemDevice::Ptr modemdevice, ModemManager::modemDevices()) {
+    const auto modemDevices = ModemManager::modemDevices();
+    for (const ModemManager::ModemDevice::Ptr &modemdevice : modemDevices) {
         ModemManager::Modem::Ptr modemInterface = modemdevice->modemInterface();
         if (modemInterface) {
             qDebug() << "Modem: " << modemInterface->manufacturer() << modemInterface->model();
@@ -67,7 +68,7 @@ int main(int argc, char *argv[])
         ModemManager::ModemMessaging::Ptr messaging = modemdevice->messagingInterface();
         if (messaging && !messaging->messages().isEmpty()) {
             ModemManager::Sms::List messages = messaging->messages();
-            Q_FOREACH (ModemManager::Sms::Ptr sms, messages) {
+            for (const ModemManager::Sms::Ptr &sms : std::as_const(messages)) {
                 qDebug() << "   " << sms->number() << sms->text();
             }
         } else {

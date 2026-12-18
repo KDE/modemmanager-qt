@@ -137,12 +137,12 @@ void ModemPropertiesTest::testModemProperties()
                      {QLatin1String("ttyUSB7"), MM_MODEM_PORT_TYPE_AT}});
     QSignalSpy portsChangedSpy(modemInterface.data(), SIGNAL(portsChanged(ModemManager::PortList)));
     QVERIFY(portsChangedSpy.wait());
-    ModemManager::PortList ports = modemInterface->ports();
-    ModemManager::PortList signalPorts = portsChangedSpy.at(0).at(0).value<ModemManager::PortList>();
+    const ModemManager::PortList ports = modemInterface->ports();
+    const ModemManager::PortList signalPorts = portsChangedSpy.at(0).at(0).value<ModemManager::PortList>();
     QCOMPARE(ports.count(), signalPorts.count());
-    Q_FOREACH (const ModemManager::Port port, ports) {
+    for (const ModemManager::Port &port : ports) {
         bool found = false;
-        Q_FOREACH (const ModemManager::Port signalPort, signalPorts) {
+        for (const ModemManager::Port &signalPort : signalPorts) {
             if (port.name == signalPort.name) {
                 found = true;
                 QCOMPARE(port.type, signalPort.type);

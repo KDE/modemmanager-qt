@@ -275,7 +275,8 @@ ModemManager::Interface::Ptr ModemManager::ModemDevicePrivate::createInterface(M
 ModemManager::Bearer::Ptr ModemManager::ModemDevicePrivate::findBearer(const QString &uni)
 {
     ModemManager::Bearer::Ptr result;
-    Q_FOREACH (const ModemManager::Bearer::Ptr &bearer, bearers()) {
+    const ModemManager::Bearer::List bearerList = bearers();
+    for (const ModemManager::Bearer::Ptr &bearer : bearerList) {
         if (bearer->uni() == uni) {
             result = bearer;
             break;
@@ -384,7 +385,8 @@ void ModemManager::ModemDevicePrivate::onInterfacesAdded(const QDBusObjectPath &
         return;
     }
 
-    Q_FOREACH (const QString &iface, interfaces_and_properties.keys()) {
+    const QStringList interfaces = interfaces_and_properties.keys();
+    for (const QString &iface : interfaces) {
         /* Don't store generic DBus interfaces */
         if (iface.startsWith(QLatin1String(MMQT_DBUS_SERVICE))) {
             if (iface == QLatin1String(MMQT_DBUS_INTERFACE_MODEM)) {
@@ -454,7 +456,7 @@ void ModemManager::ModemDevicePrivate::onInterfacesRemoved(const QDBusObjectPath
         }
     }
 
-    Q_FOREACH (const QString &iface, interfaces) {
+    for (const QString &iface : interfaces) {
         if (iface == QLatin1String(MMQT_DBUS_INTERFACE_MODEM)) {
             interfaceList.remove(ModemManager::ModemDevice::ModemInterface);
             Q_EMIT q->interfaceRemoved(ModemManager::ModemDevice::ModemInterface);
