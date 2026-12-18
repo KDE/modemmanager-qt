@@ -245,11 +245,9 @@ QDBusArgument &operator<<(QDBusArgument &argument, const ModemManager::UnlockRet
 {
     argument.beginMap(QMetaType::Int, QMetaType::UInt);
 
-    QMapIterator<MMModemLock, uint> i(unlockRetriesMap);
-    while (i.hasNext()) {
-        i.next();
+    for (auto [key, value] : unlockRetriesMap.asKeyValueRange()) {
         argument.beginMapEntry();
-        argument << i.key() << i.value();
+        argument << key << value;
         argument.endMapEntry();
     }
     argument.endMap();
@@ -308,11 +306,9 @@ QDBusArgument &operator<<(QDBusArgument &argument, const ModemManager::LocationI
 {
     argument.beginMap(qMetaTypeId<uint>(), qMetaTypeId<QDBusVariant>());
 
-    QMapIterator<MMModemLocationSource, QVariant> i(locationMap);
-    while (i.hasNext()) {
-        i.next();
+    for (auto [key, value] : locationMap.asKeyValueRange()) {
         argument.beginMapEntry();
-        argument << (uint)i.key() << QDBusVariant(i.value());
+        argument << (uint)key << QDBusVariant(value);
         argument.endMapEntry();
     }
     argument.endMap();
