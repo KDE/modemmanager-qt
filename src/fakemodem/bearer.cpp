@@ -12,6 +12,7 @@
 Bearer::Bearer(QObject *parent)
     : QObject(parent)
     , m_connected(false)
+    , m_enabledNotifications(false)
     , m_ipTimeout(0)
     , m_suspended(false)
 {
